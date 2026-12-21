@@ -18,8 +18,8 @@ BRANCH_var="BRANCH_$MODE"
 BRANCH="${!BRANCH_var}"
 
 function undo_sub {
-    cd "${BASEDIR}/${UPSTREAM_DIR}"
-    git restore --source=HEAD --staged --worktree -- "$2"
+    echo "Meta failed to update $1, rolling back $2 and continuing." >&2
+    git -C "${BASEDIR}/${UPSTREAM_DIR}" restore --source=HEAD --staged --worktree -- "$2"
 }
 
 function fail_in {
@@ -45,12 +45,12 @@ git reset --hard HEAD || fail_generic "git reset upstream"
 git checkout ${BRANCH} || fail_generic "git checkout upstream"
 cd "${BASEDIR}"
 
-python ./updateMojang.py || fail_in "Mojang"
-python ./updateForge.py || fail_in "Forge"
-python ./updateNeoforge.py || fail_in "Neoforge"
-python ./updateFabric.py || fail_in "Fabric"
-python ./updateQuilt.py || undo_sub "Quilt" "quilt"
-python ./updateLiteloader.py || fail_in "Liteloader"
+./updateMojang.py || fail_in "Mojang"
+./updateForge.py || fail_in "Forge"
+./updateNeoforge.py || fail_in "Neoforge"
+./updateFabric.py || fail_in "Fabric"
+./updateQuilt.py || undo_sub "Quilt" "quilt"
+./updateLiteloader.py || undo_sub "Liteloader" "liteloader"
 
 if [ "${DEPLOY_TO_GIT}" = true ] ; then
     cd "${BASEDIR}/${UPSTREAM_DIR}"
