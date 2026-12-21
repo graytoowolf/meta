@@ -74,6 +74,11 @@ jobs:
           python -m pip show requests CacheControl filelock iso8601 six setuptools
           python -c "import tempfile; from cachecontrol.caches import FileCache; FileCache(tempfile.mkdtemp(), forever=True); print('依赖导入成功')"
 
+          # update.sh 用 ./updateMojang.py 等方式直接执行脚本，脚本 shebang 固定为 /usr/bin/python3；
+          # setup-python 把依赖装在 toolcache 解释器里，这里让系统 python3 指向该解释器
+          sudo ln -sf "$(python -c 'import sys; print(sys.executable)')" /usr/bin/python3
+          /usr/bin/python3 -c "import cachecontrol; print(cachecontrol.__file__)"
+
 
       # 4. 克隆官方原始数据和生成结果仓库
       - name: Clone Meta Repositories
